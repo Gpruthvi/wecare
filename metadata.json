@@ -1,0 +1,6 @@
+{
+  "name": "We Care Hospital",
+  "description": "A modern, professional, and trustworthy hospital website with department information, doctor directory, services, patient testimonials, and appointment booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

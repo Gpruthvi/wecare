@@ -1,13 +1,41 @@
 import { useState, type FormEvent } from 'react';
-import { CalendarCheck, CheckCircle2, MapPin, Phone, Mail } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, MapPin, Phone, Mail, Loader2 } from 'lucide-react';
 import { departments } from '../data/content';
+
+const WEB3FORMS_ACCESS_KEY = 'fdfbc048-8dff-4940-9051-84ea50fa748e';
 
 export default function Appointment() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setError('');
+
+    const formData = new FormData(e.currentTarget);
+    formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+    formData.append('subject', 'New appointment request — We Care Hospital');
+    formData.append('from_name', 'We Care Hospital Website');
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const result = await res.json();
+      if (result.success) {
+        setSubmitted(true);
+        e.currentTarget.reset();
+      } else {
+        setError('Something went wrong. Please try again or call us directly.');
+      }
+    } catch {
+      setError('Something went wrong. Please try again or call us directly.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -32,7 +60,7 @@ export default function Appointment() {
             </div>
             <div className="flex items-center gap-3">
               <Mail size={16} />
-              care@wecarehospital.example
+              gupta.shreya260512@gmail.com
             </div>
             <div className="flex items-center gap-3">
               <MapPin size={16} />
@@ -60,19 +88,19 @@ export default function Appointment() {
             <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-5">
               <div className="sm:col-span-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Full name</label>
-                <input required type="text" placeholder="Jane Doe" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <input required name="name" type="text" placeholder="Jane Doe" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div className="sm:col-span-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone number</label>
-                <input required type="tel" placeholder="+91 98765 43210" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <input required name="phone" type="tel" placeholder="+91 98765 43210" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
-                <input required type="email" placeholder="jane@example.com" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <input required name="email" type="email" placeholder="jane@example.com" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div className="sm:col-span-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
-                <select required defaultValue="" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <select required name="department" defaultValue="" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
                   <option value="" disabled>Select department</option>
                   {departments.map((d) => (
                     <option key={d.name} value={d.name}>{d.name}</option>
@@ -81,17 +109,20 @@ export default function Appointment() {
               </div>
               <div className="sm:col-span-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Preferred date</label>
-                <input required type="date" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <input required name="preferred_date" type="date" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Message (optional)</label>
-                <textarea rows={3} placeholder="Briefly describe your concern" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <textarea rows={3} name="message" placeholder="Briefly describe your concern" className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
+              {error && <p className="sm:col-span-2 text-sm text-red-600">{error}</p>}
               <button
                 type="submit"
-                className="sm:col-span-2 rounded-full bg-teal-600 text-white font-semibold py-3.5 hover:bg-teal-700 transition-colors"
+                disabled={submitting}
+                className="sm:col-span-2 rounded-full bg-teal-600 text-white font-semibold py-3.5 hover:bg-teal-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                Request Appointment
+                {submitting && <Loader2 size={18} className="animate-spin" />}
+                {submitting ? 'Sending…' : 'Request Appointment'}
               </button>
             </form>
           )}
